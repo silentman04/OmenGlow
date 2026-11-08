@@ -14,6 +14,12 @@
 
 *A clean, zero-bloat, standalone keyboard lighting manager created specifically for personal use on the HP OMEN 16 (`am0279tx`). Controls 4-zone RGB backlighting with zero fan interference, 0.9 MB RAM footprint, live battery wattage telemetry, and safe coexistence alongside official HP software.*
 
+<br/>
+
+<img src="docs/screenshot.jpg" alt="OmenGlow Interface Preview" width="760" style="border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);" />
+
+<br/><br/>
+
 [Key Features](#key-features) • [Personal Use & Disclaimer](#-personal-project--hardware-liability-disclaimer) • [Efficiency](#efficiency--resource-footprint) • [Installation](#installation--quick-start) • [Attribution](#upstream-attribution--lineage) • [Brand & Logo Rights](#brand--logo-assets-notice)
 
 </div>
