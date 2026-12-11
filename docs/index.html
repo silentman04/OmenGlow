@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmenGlow — Ultra-Lightweight 4-Zone RGB Lighting Utility</title>
+  <meta name="description" content="OmenGlow is an ultra-lightweight, standalone 4-zone RGB keyboard lighting utility for HP OMEN 16 (am0279tx) with 0.9 MB RAM footprint, live battery telemetry, and zero fan interference." />
+  <link rel="icon" type="image/png" href="app.png" />
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --bg-elevated: #ffffff;
+      --bg-sunken: #f2efe9;
+      --border: #e5e0d8;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --text-soft: #78716c;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --accent-soft: rgba(225, 29, 72, 0.1);
+      --pill-bg: #f2efe9;
+      --pill-border: #e2dcd3;
+      --shadow: 0 12px 32px rgba(28, 25, 23, 0.06);
+      --kbd-shell: #ebe7e0;
+      --kbd-key-text: #ffffff;
+      --code-bg: #f0ede6;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b0c10;
+      --bg-elevated: #14161d;
+      --bg-sunken: #0f1117;
+      --border: #232733;
+      --text: #f3f4f6;
+      --text-muted: #a1a8b8;
+      --text-soft: #757d90;
+      --accent: #ff0055;
+      --accent-hover: #e6004c;
+      --accent-soft: rgba(255, 0, 85, 0.14);
+      --pill-bg: #181b24;
+      --pill-border: #272c3a;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      --kbd-shell: #101218;
+      --kbd-key-text: #ffffff;
+      --code-bg: #1a1d26;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Navbar */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      object-fit: cover;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      font-size: 0.92rem;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .theme-btn {
+      background: var(--pill-bg);
+      color: var(--text);
+      border: 1px solid var(--pill-border);
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Container */
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 4.2rem 0 3.2rem;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.55rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .pill {
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.6vw, 3.35rem);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      max-width: 780px;
+      margin: 0 auto 1.25rem;
+    }
+
+    .hero p.subtitle {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 670px;
+      margin: 0 auto 2rem;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 0.78rem 1.55rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-sunken);
+      color: var(--text);
+      padding: 0.78rem 1.55rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-soft);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .sub-links {
+      font-size: 0.86rem;
+      color: var(--text-soft);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .sub-links a {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Section Headings */
+    section {
+      padding-top: 3.5rem;
+    }
+
+    .section-title {
+      font-size: 1.65rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      max-width: 680px;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Preview & Interactive Cards */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+    }
+
+    .screenshot-frame {
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-sunken);
+    }
+
+    .screenshot-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .card-caption {
+      margin-top: 0.85rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Interactive Keyboard Widget */
+    .demo-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .mode-btn {
+      background: var(--bg-sunken);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.38rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .kbd-box {
+      background: var(--kbd-shell);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+
+    .kbd-layout {
+      display: grid;
+      grid-template-columns: 15fr 4fr;
+      gap: 0.85rem;
+      min-width: 640px;
+    }
+
+    .kbd-main, .kbd-num {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .kbd-row {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .key {
+      height: 32px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--kbd-key-text);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      transition: background-color 0.08s linear;
+      user-select: none;
+    }
+
+    .key.wasd {
+      outline: 2px solid rgba(0, 0, 0, 0.45);
+      outline-offset: -2px;
+    }
+
+    /* Feature Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .feat-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+    }
+
+    .feat-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+
+    .feat-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .feat-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.85rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-sunken);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .highlight-col {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Install & Code */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.95rem 1.1rem;
+      overflow-x: auto;
+      font-family: Consolas, "Cascadia Code", monospace;
+      font-size: 0.84rem;
+      margin: 0.75rem 0;
+      color: var(--text);
+    }
+
+    code {
+      font-family: Consolas, "Cascadia Code", monospace;
+      background: var(--code-bg);
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+      font-size: 0.85em;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+    }
+
+    /* Notice Boxes */
+    .notice {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .notice h3 {
+      font-size: 1rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .notice p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2.2rem 1.5rem 3rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    @media (max-width: 680px) {
+      .nav-links a.hide-sm {
+        display: none;
+      }
+      .hero {
+        padding: 3rem 0 2.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nav-wrap">
+    <nav>
+      <a class="brand" href="#">
+        <img src="app.png" alt="OmenGlow Icon" />
+        <span>OmenGlow</span>
+      </a>
+      <div class="nav-links">
+        <a href="#preview" class="hide-sm">Preview</a>
+        <a href="#efficiency" class="hide-sm">Efficiency</a>
+        <a href="#install" class="hide-sm">Install</a>
+        <a href="#attribution" class="hide-sm">Attribution</a>
+        <button id="themeToggle" class="theme-btn" type="button">OMEN Dark</button>
+      </div>
+    </nav>
+  </div>
+
+  <main>
+    <!-- Hero -->
+    <header class="hero">
+      <div class="pills">
+        <span class="pill">0.9 MB RAM Footprint</span>
+        <span class="pill">100% Thermal &amp; Fan Safe</span>
+        <span class="pill">0W dGPU Sleep Locked</span>
+        <span class="pill">Windows 10 / 11 (x64)</span>
+      </div>
+
+      <h1>4-Zone RGB lighting, built for efficiency &amp; thermal safety.</h1>
+
+      <p class="subtitle">
+        OmenGlow is an ultra-lightweight, standalone 4-zone RGB keyboard lighting utility tailored specifically for personal use on the <strong>HP OMEN 16 (am0279tx)</strong>—delivering smooth animations, live battery wattage telemetry, and zero fan or power interference.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn-primary" href="https://github.com/silentman04/OmenGlow/releases" target="_blank" rel="noopener">
+          Download Latest Release
+        </a>
+        <a class="btn-secondary" href="https://github.com/silentman04/OmenGlow" target="_blank" rel="noopener">
+          View Source on GitHub
+        </a>
+      </div>
+
+      <div class="sub-links">
+        <a href="https://github.com/silentman04/OmenGlow/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+        <span>•</span>
+        <a href="https://github.com/silentman04/OmenGlow/blob/main/SECURITY.md" target="_blank" rel="noopener">Hardware Safety Policy</a>
+        <span>•</span>
+        <a href="#interactive-demo">Interactive Web Preview</a>
+      </div>
+    </header>
+
+    <!-- Preview & Interactive Visualizer -->
+    <section id="preview">
+      <h2 class="section-title">Interface &amp; Live Visualizer</h2>
+      <p class="section-desc">
+        A clean, single-window WPF interface with 4-zone + synchronized color controls, dual Light/Dark OMEN themes, and a true-to-scale vector keyboard visualizer.
+      </p>
+
+      <div class="showcase-grid">
+        <div class="card">
+          <div class="screenshot-frame">
+            <img src="screenshot.jpg" alt="OmenGlow application window running Wave mode in Light theme" />
+          </div>
+          <div class="card-caption">
+            <span><strong>OmenGlow v1.0.0</strong> — Live Vector Keyboard Map, Dual-Strip Hue/Shade Picker &amp; Brightness/Speed Sliders</span>
+            <span>Tailored for HP OMEN 16 (am0279tx)</span>
+          </div>
+        </div>
+
+        <div class="card" id="interactive-demo">
+          <div class="demo-header">
+            <div>
+              <h3 style="font-size: 1.08rem; margin-bottom: 0.15rem;">Interactive 4-Zone Animation Preview</h3>
+              <span style="font-size: 0.85rem; color: var(--text-muted);">Test the exact lighting modes directly in your browser (Zone 1: WASD, Zone 2: Left, Zone 3: Middle, Zone 4: Right/Num).</span>
+            </div>
+            <div class="mode-pills" role="group" aria-label="Lighting mode preview">
+              <button class="mode-btn" data-mode="static">Static</button>
+              <button class="mode-btn" data-mode="breathing">Breathing</button>
+              <button class="mode-btn active" data-mode="wave">Wave</button>
+              <button class="mode-btn" data-mode="rainbow">Rainbow</button>
+              <button class="mode-btn" data-mode="off">Off</button>
+            </div>
+          </div>
+
+          <div class="kbd-box">
+            <div class="kbd-layout" id="kbdLayout">
+              <div class="kbd-main" id="kbdMain"></div>
+              <div class="kbd-num" id="kbdNum"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Efficiency & Architecture -->
+    <section id="efficiency">
+      <h2 class="section-title">Engineered for Zero Bloat</h2>
+      <p class="section-desc">
+        Every subsystem in OmenGlow is optimized to stay invisible to your CPU, RAM, battery, and dedicated graphics card.
+      </p>
+
+      <div class="grid-3" style="margin-bottom: 1.5rem;">
+        <div class="feat-card">
+          <span class="feat-badge">0.9 MB RAM</span>
+          <h3>Native Working Set Trim</h3>
+          <p>Uses <code>psapi.dll!EmptyWorkingSet</code> with full GC sweeps whenever minimized or idle, dropping resident RAM from ~218 MB down to ~0.9 MB.</p>
+        </div>
+
+        <div class="feat-card">
+          <span class="feat-badge">0W D3Cold</span>
+          <h3>dGPU Sleep Lock</h3>
+          <p>Registers <code>GpuPreference=1</code> under Windows DirectX preferences so your NVIDIA RTX dGPU never wakes from zero-watt sleep just to render UI.</p>
+        </div>
+
+        <div class="feat-card">
+          <span class="feat-badge">Watts &amp; Wh</span>
+          <h3>Live Battery Telemetry</h3>
+          <p>Reads <code>root\WMI:BatteryStatus</code> on tray right-click to show real-time discharge rate in <strong>Watts (W)</strong> and remaining capacity in <strong>Watt-hours (Wh)</strong>.</p>
+        </div>
+
+        <div class="feat-card">
+          <span class="feat-badge">0% Fan Touch</span>
+          <h3>Strict Thermal Isolation</h3>
+          <p>Contains zero fan curve overrides, zero undervolting, and zero MSR/TGP tampering. Coexists safely alongside official HP OMEN Gaming Hub.</p>
+        </div>
+
+        <div class="feat-card">
+          <span class="feat-badge">Zero Heap Churn</span>
+          <h3>Pre-Allocated Buffers</h3>
+          <p>Animation loops write into pinned 12-byte buffers (<code>fxFrameBuffer</code> &amp; <code>fxScaledBuffer</code>), preventing Gen-0 garbage collection pauses.</p>
+        </div>
+
+        <div class="feat-card">
+          <span class="feat-badge">-40% ACPI Wakeups</span>
+          <h3>Adaptive Battery Throttling</h3>
+          <p>Automatically shifts animation ticks from 120ms on AC mains to 200ms on DC battery while normalizing phase speed.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric / Capability</th>
+              <th>HP OMEN Gaming Hub</th>
+              <th>Upstream Ohman</th>
+              <th>OmenGlow</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>RAM Consumption</strong></td>
+              <td>~350 MB – 800 MB</td>
+              <td>~50 MB – 100 MB</td>
+              <td class="highlight-col">~0.9 MB (Active Trim)</td>
+            </tr>
+            <tr>
+              <td><strong>Background Processes</strong></td>
+              <td>6–10 background services</td>
+              <td>1 process</td>
+              <td class="highlight-col">1 standalone process</td>
+            </tr>
+            <tr>
+              <td><strong>Fan &amp; Thermal Alteration</strong></td>
+              <td>Factory default curves</td>
+              <td>Overrides fans &amp; curves</td>
+              <td class="highlight-col">0% interference (Untouched)</td>
+            </tr>
+            <tr>
+              <td><strong>Third-Party Kernel Drivers</strong></td>
+              <td>Proprietary driver stack</td>
+              <td>Optional <code>pawnio.sys</code></td>
+              <td class="highlight-col">None (Pure Windows WMI)</td>
+            </tr>
+            <tr>
+              <td><strong>dGPU Sleep Protection</strong></td>
+              <td>Frequent wakeups</td>
+              <td>Varies</td>
+              <td class="highlight-col">Locked to iGPU (0W D3Cold)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Installation & CLI -->
+    <section id="install">
+      <h2 class="section-title">Installation &amp; Usage</h2>
+      <p class="section-desc">
+        Run the pre-built release executable as Administrator for WMI BIOS write access, or test the UI safely in demo mode.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom: 0.4rem;">Quick Start (Release Binary)</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">
+            1. Download <code>OmenGlow.exe</code> from <a href="https://github.com/silentman04/OmenGlow/releases" target="_blank" rel="noopener">GitHub Releases</a>.<br />
+            2. Right-click <code>OmenGlow.exe</code> &rarr; <strong>Run as administrator</strong>.
+          </p>
+          <pre><code># Preview UI without Admin or hardware WMI calls:
+.\OmenGlow.exe --demo
+
+# Launch minimized directly to Windows system tray:
+.\OmenGlow.exe --hidden
+
+# Run automated diagnostic self-test:
+.\OmenGlow.exe --test</code></pre>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 0.4rem;">Build from Source</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">
+            Requires Windows 10/11 (x64) and the .NET 6.0 or .NET 8.0 Desktop SDK.
+          </p>
+          <pre><code>git clone https://github.com/silentman04/OmenGlow.git
+cd OmenGlow
+.\build.cmd</code></pre>
+          <p style="font-size: 0.85rem; color: var(--text-soft);">
+            Outputs the compiled executable to <code>bin\Release\OmenGlow.exe</code> with 0 warnings and 0 errors.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Attribution, AI Transparency & Disclaimers -->
+    <section id="attribution">
+      <h2 class="section-title">Attribution, Transparency &amp; Legal Notices</h2>
+
+      <div class="notice">
+        <h3>⚠️ Personal Project &amp; Hardware Liability Disclaimer</h3>
+        <p>
+          This software was created by the author <strong>strictly for personal use</strong> on their specific laptop model (<strong>HP OMEN 16-am0279tx</strong>). It is provided <em>"as is"</em> under the GNU GPL v3.0 license without warranty of any kind. The author assumes <strong>zero liability</strong> for any hardware malfunction, LED anomalies, firmware glitches, data loss, or voided warranties. You run this software entirely at your own risk.
+        </p>
+      </div>
+
+      <div class="notice">
+        <h3>Upstream Attribution &amp; Lineage</h3>
+        <p>
+          OmenGlow is derived from the open-source hardware reverse-engineering work in <a href="https://github.com/P4R1H/ohman" target="_blank" rel="noopener"><strong>Ohman</strong></a> by <a href="https://github.com/P4R1H" target="_blank" rel="noopener"><strong>P4R1H</strong></a> and the Ohman contributors, who documented the HP BIOS ACPI WMI protocol (<code>root\wmi:hpqBIntM</code>, Command <code>0x20009</code>). All fan, thermal, undervolt, and kernel-driver modules were intentionally removed in OmenGlow.
+        </p>
+      </div>
+
+      <div class="notice">
+        <h3>Development &amp; AI Transparency</h3>
+        <p>
+          The architectural refactoring, scope isolation, native memory trimming (<code>EmptyWorkingSet</code>), live battery wattage telemetry (<code>root\WMI:BatteryStatus</code>), vector keyboard visualizer, and this showcase page were developed with the assistance of <strong>Google Antigravity</strong>, and verified on physical HP OMEN 16 hardware.
+        </p>
+      </div>
+
+      <div class="notice" style="margin-bottom: 0;">
+        <h3>Brand Assets &amp; Trademark Disclaimer</h3>
+        <p>
+          <strong>Brand Assets:</strong> Source code is licensed under <a href="https://github.com/silentman04/OmenGlow/blob/main/LICENSE" target="_blank" rel="noopener">GNU GPL v3.0</a>, while the OmenGlow owl mascot logo and icons (<code>app.ico</code>, <code>app.png</code>) remain the personal branding of the author.<br />
+          <strong>Trademarks:</strong> <strong>OMEN®</strong> is a registered trademark of HP Inc. OmenGlow is an independent, unofficial community project not affiliated with or endorsed by HP Inc.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>OmenGlow • GPL-3.0-or-later • Built for HP OMEN 16 (am0279tx)</span>
+    <span>
+      <a href="https://github.com/silentman04/OmenGlow" target="_blank" rel="noopener">GitHub</a> •
+      <a href="https://github.com/silentman04/OmenGlow/releases" target="_blank" rel="noopener">Releases</a> •
+      <a href="https://github.com/P4R1H/ohman" target="_blank" rel="noopener">Upstream Ohman</a>
+    </span>
+  </footer>
+
+  <script>
+    // Theme Toggle with persistence
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('themeToggle');
+      const saved = localStorage.getItem('omenglow-site-theme');
+      const initial = saved === 'dark' ? 'dark' : 'light';
+      applyTheme(initial);
+
+      btn.addEventListener('click', function () {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        localStorage.setItem('omenglow-site-theme', next);
+      });
+
+      function applyTheme(t) {
+        root.setAttribute('data-theme', t);
+        btn.textContent = t === 'dark' ? 'Clean Light' : 'OMEN Dark';
+      }
+    })();
+
+    // Interactive 4-Zone Keyboard Preview
+    (function () {
+      const mainEl = document.getElementById('kbdMain');
+      const numEl = document.getElementById('kbdNum');
+      const buttons = document.querySelectorAll('.mode-btn');
+
+      // Zone map: 0=WASD, 1=Left, 2=Middle, 3=Right/Num
+      const mainRows = [
+        [
+          { t: 'Esc', w: 1, z: 1 }, { t: 'F1', w: 1, z: 1 }, { t: 'F2', w: 1, z: 1 }, { t: 'F3', w: 1, z: 1 },
+          { t: 'F4', w: 1, z: 1 }, { t: 'F5', w: 1, z: 2 }, { t: 'F6', w: 1, z: 2 }, { t: 'F7', w: 1, z: 2 },
+          { t: 'F8', w: 1, z: 2 }, { t: 'F9', w: 1, z: 2 }, { t: 'F10', w: 1, z: 2 }, { t: 'F11', w: 1, z: 2 },
+          { t: 'F12', w: 1, z: 2 }, { t: 'Del', w: 1.5, z: 3 }
+        ],
+        [
+          { t: '`', w: 1, z: 1 }, { t: '1', w: 1, z: 1 }, { t: '2', w: 1, z: 1 }, { t: '3', w: 1, z: 1 },
+          { t: '4', w: 1, z: 1 }, { t: '5', w: 1, z: 1 }, { t: '6', w: 1, z: 2 }, { t: '7', w: 1, z: 2 },
+          { t: '8', w: 1, z: 2 }, { t: '9', w: 1, z: 2 }, { t: '0', w: 1, z: 2 }, { t: '-', w: 1, z: 2 },
+          { t: '=', w: 1, z: 2 }, { t: 'Bksp', w: 2, z: 3 }
+        ],
+        [
+          { t: 'Tab', w: 1.5, z: 1 }, { t: 'Q', w: 1, z: 1 }, { t: 'W', w: 1, z: 0, wasd: true }, { t: 'E', w: 1, z: 1 },
+          { t: 'R', w: 1, z: 1 }, { t: 'T', w: 1, z: 1 }, { t: 'Y', w: 1, z: 2 }, { t: 'U', w: 1, z: 2 },
+          { t: 'I', w: 1, z: 2 }, { t: 'O', w: 1, z: 2 }, { t: 'P', w: 1, z: 2 }, { t: '[', w: 1, z: 2 },
+          { t: ']', w: 1, z: 2 }, { t: '\\', w: 1.5, z: 3 }
+        ],
+        [
+          { t: 'Caps', w: 1.75, z: 1 }, { t: 'A', w: 1, z: 0, wasd: true }, { t: 'S', w: 1, z: 0, wasd: true },
+          { t: 'D', w: 1, z: 0, wasd: true }, { t: 'F', w: 1, z: 1 }, { t: 'G', w: 1, z: 1 }, { t: 'H', w: 1, z: 2 },
+          { t: 'J', w: 1, z: 2 }, { t: 'K', w: 1, z: 2 }, { t: 'L', w: 1, z: 2 }, { t: ';', w: 1, z: 2 },
+          { t: "'", w: 1, z: 2 }, { t: 'Enter', w: 2.25, z: 3 }
+        ],
+        [
+          { t: 'Shift', w: 2.25, z: 1 }, { t: 'Z', w: 1, z: 1 }, { t: 'X', w: 1, z: 1 }, { t: 'C', w: 1, z: 1 },
+          { t: 'V', w: 1, z: 1 }, { t: 'B', w: 1, z: 2 }, { t: 'N', w: 1, z: 2 }, { t: 'M', w: 1, z: 2 },
+          { t: ',', w: 1, z: 2 }, { t: '.', w: 1, z: 2 }, { t: '/', w: 1, z: 2 }, { t: 'Shift', w: 2.75, z: 3 }
+        ],
+        [
+          { t: 'Ctrl', w: 1.25, z: 1 }, { t: 'Fn', w: 1, z: 1 }, { t: 'Win', w: 1, z: 1 }, { t: 'Alt', w: 1.25, z: 1 },
+          { t: '', w: 5.5, z: 2 }, { t: 'Alt', w: 1, z: 2 }, { t: 'Ctrl', w: 1, z: 2 },
+          { t: '◄', w: 1, z: 3 }, { t: '▲▼', w: 1, z: 3 }, { t: '►', w: 1, z: 3 }
+        ]
+      ];
+
+      const numRows = [
+        [{ t: 'Num', w: 1, z: 3 }, { t: '/', w: 1, z: 3 }, { t: '*', w: 1, z: 3 }, { t: '-', w: 1, z: 3 }],
+        [{ t: '7', w: 1, z: 3 }, { t: '8', w: 1, z: 3 }, { t: '9', w: 1, z: 3 }, { t: '+', w: 1, z: 3 }],
+        [{ t: '4', w: 1, z: 3 }, { t: '5', w: 1, z: 3 }, { t: '6', w: 1, z: 3 }, { t: '', w: 1, z: 3 }],
+        [{ t: '1', w: 1, z: 3 }, { t: '2', w: 1, z: 3 }, { t: '3', w: 1, z: 3 }, { t: 'Ent', w: 1, z: 3 }],
+        [{ t: '0', w: 2, z: 3 }, { t: '.', w: 1, z: 3 }, { t: '', w: 1, z: 3 }]
+      ];
+
+      const keyNodes = [];
+
+      function buildSection(container, rows) {
+        rows.forEach(function (row) {
+          const rEl = document.createElement('div');
+          rEl.className = 'kbd-row';
+          rEl.style.gridTemplateColumns = row.map(function (k) { return k.w + 'fr'; }).join(' ');
+          row.forEach(function (k) {
+            const kEl = document.createElement('div');
+            kEl.className = 'key' + (k.wasd ? ' wasd' : '');
+            kEl.textContent = k.t;
+            rEl.appendChild(kEl);
+            keyNodes.push({ el: kEl, zone: k.z });
+          });
+          container.appendChild(rEl);
+        });
+      }
+
+      buildSection(mainEl, mainRows);
+      // Add spacer row at top of numpad to align cleanly
+      const spacer = document.createElement('div');
+      spacer.style.height = '32px';
+      numEl.appendChild(spacer);
+      buildSection(numEl, numRows);
+
+      const staticPalette = [
+        [255, 0, 85],   // Zone 0 (WASD)
+        [153, 0, 255],  // Zone 1 (Left)
+        [0, 238, 255],  // Zone 2 (Middle)
+        [0, 153, 255]   // Zone 3 (Right/Num)
+      ];
+
+      let mode = 'wave';
+      let phase = 0;
+
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () {
+          buttons.forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          mode = b.getAttribute('data-mode');
+        });
+      });
+
+      function hsvToRgb(h, s, v) {
+        h = ((h % 360) + 360) % 360;
+        const c = v * s;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = v - c;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) { r = c; g = x; }
+        else if (h < 120) { r = x; g = c; }
+        else if (h < 180) { g = c; b = x; }
+        else if (h < 240) { g = x; b = c; }
+        else if (h < 300) { r = x; b = c; }
+        else { r = c; b = x; }
+        return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+      }
+
+      function tick() {
+        phase += 0.06;
+        const zColors = [];
+
+        for (let z = 0; z < 4; z++) {
+          if (mode === 'off') {
+            zColors.push([38, 40, 48]);
+          } else if (mode === 'static') {
+            zColors.push(staticPalette[z]);
+          } else if (mode === 'breathing') {
+            const b = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(phase));
+            const base = staticPalette[z];
+            zColors.push([Math.round(base[0] * b), Math.round(base[1] * b), Math.round(base[2] * b)]);
+          } else if (mode === 'wave') {
+            const hue = (phase * 48 + z * 55) % 360;
+            zColors.push(hsvToRgb(hue, 0.95, 0.95));
+          } else if (mode === 'rainbow') {
+            const hue = (phase * 42) % 360;
+            zColors.push(hsvToRgb(hue, 0.95, 0.95));
+          }
+        }
+
+        keyNodes.forEach(function (node) {
+          const c = zColors[node.zone];
+          node.el.style.backgroundColor = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+        });
+
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
